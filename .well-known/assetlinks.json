@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.sk.wortdar.SB",
+    "sha256_cert_fingerprints": ["4A:1E:E2:E6:9F:2A:D3:EB:A5:FA:9E:5E:AF:18:41:EB:11:83:8B:C4:F1:C8:22:0C:0D:6F:FC:19:2E:FC:44:CA"]
+  }
+}]
