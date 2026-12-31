@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="description" content="تطبيق بسيط لتعلم المفردات الألمانية مع جمل من A1 إلى B2 بالذكاء الاصطناعي" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="WortDar" />
+
+    <title>WortDar · دار الكلمات</title>
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="authGate" class="auth-gate">
+      <p id="authLoading">جارٍ التحميل... (أول مرة تحتاج إلى الإنترنت)</p>
+      <div id="authBox" class="card auth-box" hidden>
+        <h2>WortDar</h2>
+        <p class="helper-text">سجّل الدخول، أو جرّب التطبيق 5 مرات بلا حساب</p>
+        <button type="button" id="guestBtn" class="btn-primary btn-block" hidden></button>
+        <button type="button" id="googleBtn" class="btn-secondary btn-block">الدخول بحساب Google</button>
+        <p class="helper-text">أو بأي إيميل</p>
+        <form id="authForm" novalidate>
+          <div class="field"><input type="text" inputmode="email" id="authEmail" dir="ltr" autocomplete="email" autocapitalize="none" placeholder="email" aria-label="الإيميل" /></div>
+          <div class="field"><input type="password" id="authPassword" dir="ltr" autocomplete="current-password" placeholder="password" aria-label="كلمة السر" /></div>
+          <button type="submit" class="btn-primary btn-block">دخول</button>
+        </form>
+        <button type="button" id="signUpBtn" class="btn-secondary btn-block">إنشاء حساب جديد</button>
+        <button type="button" id="resetBtn" class="btn-link">نسيت كلمة السر؟</button>
+        <p id="authMessage" class="inline-error" role="alert" hidden></p>
+        <p class="helper-text muted-note"><a href="./privacy.html">سياسة الخصوصية</a></p>
+      </div>
+    </div>
+
+    <div class="app-shell" inert>
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">W</div>
+          <div class="brand-text">
+            <h1>WortDar</h1>
+            <span class="brand-sub" lang="de" dir="ltr" id="brandLevel">Deutsch · A1</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="installBtn"
+          class="btn-install"
+          hidden
+          aria-label="تثبيت التطبيق"
+        >
+          تثبيت
+        </button>
+      </header>
+
+      <main class="app-main">
+        <!-- Words View -->
+        <section id="view-words" class="view active" aria-labelledby="tab-words">
+          <div class="card add-card">
+            <div class="card-head">
+              <h2 id="formHeading">إضافة كلمة جديدة</h2>
+              <button type="button" id="cancelEditBtn" class="btn-link" hidden>
+                إلغاء التعديل
+              </button>
+            </div>
+
+            <form id="wordForm" novalidate>
+              <div class="field">
+                <span class="field-label">الأداة (للأسماء)</span>
+                <div class="article-group" role="radiogroup" aria-label="أداة التعريف">
+                  <label class="article-chip chip-none">
+                    <input type="radio" name="article" value="" checked />
+                    <span>بدون أداة</span>
+                  </label>
+                  <label class="article-chip chip-der">
+                    <input type="radio" name="article" value="der" />
+                    <span lang="de" dir="ltr">der</span>
+                  </label>
+                  <label class="article-chip chip-die">
+                    <input type="radio" name="article" value="die" />
+                    <span lang="de" dir="ltr">die</span>
+                  </label>
+                  <label class="article-chip chip-das">
+                    <input type="radio" name="article" value="das" />
+                    <span lang="de" dir="ltr">das</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="deInput">الكلمة بالألمانية</label>
+                <input
+                  id="deInput"
+                  name="de"
+                  type="text"
+                  dir="ltr"
+                  lang="de"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="مثال: Haus أو lernen"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="arInput">
+                  المعنى بالعربية <span class="label-optional">(اختياري)</span>
+                </label>
+                <input
+                  id="arInput"
+                  name="ar"
+                  type="text"
+                  dir="rtl"
+                  lang="ar"
+                  autocomplete="off"
+                  placeholder="اتركه فارغاً للترجمة التلقائية عبر Gemini"
+                />
+              </div>
+
+              <div id="formError" class="inline-error word-error" role="alert" hidden></div>
+
+              <button type="submit" id="saveWordBtn" class="btn-primary btn-block">
+                إضافة الكلمة
+              </button>
+            </form>
+
+            <div id="suggestionBox" class="suggestion-box" hidden>
+              <div class="suggestion-head">
+                <span class="suggestion-title">اقتراح الترجمة — راجع ثم احفظ</span>
+                <span id="suggestionModel" class="sentences-model" dir="ltr"></span>
+              </div>
+              <p id="suggestionNote" class="suggestion-note" hidden></p>
+
+              <div class="field">
+                <span class="field-label">الأداة (للأسماء)</span>
+                <div class="article-group" role="radiogroup" aria-label="أداة التعريف المقترحة">
+                  <label class="article-chip chip-none">
+                    <input type="radio" name="suggestArticle" value="" checked />
+                    <span>بدون أداة</span>
+                  </label>
+                  <label class="article-chip chip-der">
+                    <input type="radio" name="suggestArticle" value="der" />
+                    <span lang="de" dir="ltr">der</span>
+                  </label>
+                  <label class="article-chip chip-die">
+                    <input type="radio" name="suggestArticle" value="die" />
+                    <span lang="de" dir="ltr">die</span>
+                  </label>
+                  <label class="article-chip chip-das">
+                    <input type="radio" name="suggestArticle" value="das" />
+                    <span lang="de" dir="ltr">das</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="suggestDeInput">الكلمة بالألمانية</label>
+                <input
+                  id="suggestDeInput"
+                  type="text"
+                  dir="ltr"
+                  lang="de"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="suggestArInput">المعنى بالعربية</label>
+                <input
+                  id="suggestArInput"
+                  type="text"
+                  dir="rtl"
+                  lang="ar"
+                  autocomplete="off"
+                />
+              </div>
+
+              <p id="suggestionError" class="inline-error" role="alert" hidden></p>
+
+              <button type="button" id="reportSuggestBtn" class="btn-link">⚠️ إبلاغ عن ترجمة مسيئة أو خاطئة</button>
+
+              <div class="suggestion-actions">
+                <button type="button" id="confirmSuggestBtn" class="btn-primary">
+                  تأكيد وحفظ
+                </button>
+                <button type="button" id="cancelSuggestBtn" class="btn-secondary">
+                  رجوع
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="field">
+              <span class="field-label">مستوى الجمل</span>
+              <div class="article-group" id="levelGroup" role="radiogroup" aria-label="مستوى الجمل">
+                <label class="article-chip chip-none"><input type="radio" name="level" value="A1" checked /><span dir="ltr">A1</span></label>
+                <label class="article-chip chip-none"><input type="radio" name="level" value="A2" /><span dir="ltr">A2</span></label>
+                <label class="article-chip chip-none"><input type="radio" name="level" value="B1" /><span dir="ltr">B1</span></label>
+                <label class="article-chip chip-none"><input type="radio" name="level" value="B2" /><span dir="ltr">B2</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="list-header">
+            <h2>كلماتك <span id="wordCount" class="count-pill">0</span></h2>
+            <span class="api-status-pill" id="apiStatusPill"></span>
+          </div>
+
+          <div id="wordList" class="word-list" aria-live="polite"></div>
+
+          <div id="emptyState" class="card empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">📘</div>
+            <h3>لا توجد كلمات بعد</h3>
+            <p>أضف أول كلمة ألمانية أعلاه مع معناها بالعربية، ثم راجعها في صفحة «الاختبار». لا تحتاج إلى أي مفتاح لذلك.</p>
+            <p>اختياري: للترجمة التلقائية والجمل بالذكاء الاصطناعي، أضف مفتاحك من صفحة «الإعدادات».</p>
+          </div>
+        </section>
+
+        <!-- Quiz View -->
+        <section id="view-quiz" class="view" aria-labelledby="tab-quiz" hidden>
+          <div class="card quiz-card" id="quizBox" aria-live="polite"></div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="view-settings" class="view" aria-labelledby="tab-settings" hidden>
+          <div class="card">
+            <div class="card-head">
+              <h2>إعدادات Gemini API</h2>
+            </div>
+
+            <p class="helper-text">
+              أدخل مفتاح API الخاص بك من Google AI Studio لاستخدام ميزة تكوين الجمل. يُحفظ المفتاح على هاتفك فقط ولا يُرسل إلا مباشرةً إلى خادم Google.
+            </p>
+
+            <ol class="helper-text">
+              <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحساب Google.</li>
+              <li>أنشئ مفتاحاً (Create API key) وانسخه.</li>
+              <li>الصقه هنا واضغط «حفظ المفتاح».</li>
+            </ol>
+
+            <form id="settingsForm" novalidate>
+              <div class="field">
+                <label class="field-label" for="apiKeyInput">مفتاح Gemini API</label>
+                <div class="secret-row">
+                  <input
+                    id="apiKeyInput"
+                    type="password"
+                    dir="ltr"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="AIza..."
+                  />
+                  <button
+                    type="button"
+                    id="toggleKeyBtn"
+                    class="btn-secondary btn-icon-text"
+                    aria-label="إظهار أو إخفاء المفتاح"
+                    aria-pressed="false"
+                  >
+                    إظهار
+                  </button>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button type="submit" class="btn-primary">حفظ المفتاح</button>
+                <button type="button" id="clearKeyBtn" class="btn-danger-outline">
+                  مسح المفتاح
+                </button>
+              </div>
+              <p id="settingsFeedback" class="inline-feedback" role="status" hidden></p>
+            </form>
+
+            <div class="info-box">
+              <strong>معلومات الاتصال:</strong>
+              <ul>
+                <li>النموذج الأساسي: <code dir="ltr">gemini-3.5-flash-lite</code></li>
+                <li>النماذج البديلة تلقائياً عند الضغط (503 / 500 / 429): <code dir="ltr">gemini-3.1-flash-lite</code> ← <code dir="ltr">gemini-3.8-flash</code> ← <code dir="ltr">gemini-4-hydrogen</code></li>
+                <li>الواجهة: <code dir="ltr">v1beta/interactions</code></li>
+                <li>يُرسل الطلب مع <code dir="ltr">store: false</code> لعدم حفظ المحادثات على الخادم.</li>
+              </ul>
+            </div>
+
+            <div class="info-box warning-box">
+              <strong>ملاحظة خصوصية:</strong>
+              <p>
+                في الباقة المجانية من Google AI Studio قد تُستخدم النصوص المُرسلة لتحسين نماذج Google. لا تشارك مفتاحك مع الآخرين.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>النسخ الاحتياطي</h2>
+            </div>
+            <p class="helper-text">
+              صدّر كلماتك وجملك إلى ملف، ثم استوردها عند الحاجة. مفتاح API لا يُحفظ في الملف.
+            </p>
+            <div class="settings-actions">
+              <button type="button" id="exportBtn" class="btn-primary">تصدير (Export)</button>
+              <button type="button" id="importMergeBtn" class="btn-secondary">استيراد ودمج</button>
+              <button type="button" id="importReplaceBtn" class="btn-danger-outline">استيراد واستبدال</button>
+            </div>
+            <input type="file" id="importFile" accept=".json,application/json" hidden />
+            <p id="backupFeedback" class="inline-feedback" role="status" hidden></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>الحساب</h2>
+            </div>
+            <p class="helper-text" id="accountEmail" dir="ltr"></p>
+            <div class="settings-actions">
+              <button type="button" id="signInBtn" class="btn-primary" hidden>تسجيل الدخول</button>
+              <button type="button" id="signOutBtn" class="btn-secondary">تسجيل الخروج</button>
+              <button type="button" id="deleteAccountBtn" class="btn-danger-outline">حذف الحساب</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>حول التطبيق</h2>
+            </div>
+            <p class="helper-text"><a href="./privacy.html">سياسة الخصوصية</a></p>
+            <p class="helper-text">
+              المرحلة ١: إضافة الكلمات وتوليد ٣ جمل (A1 إلى B2) باستخدام Gemini. جميع كلماتك محفوظة محلياً داخل هذا المتصفح.
+            </p>
+            <p class="helper-text muted-note">
+              الاختبار اليومي: الكلمات الصعبة تعود أكثر.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+        <button
+          type="button"
+          id="tab-words"
+          class="nav-btn active"
+          data-view="words"
+          aria-current="page"
+        >
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span>الكلمات</span>
+        </button>
+        <button type="button" id="tab-quiz" class="nav-btn" data-view="quiz">
+          <span class="nav-icon" aria-hidden="true">🧠</span>
+          <span>الاختبار</span>
+        </button>
+        <button
+          type="button"
+          id="tab-settings"
+          class="nav-btn"
+          data-view="settings"
+        >
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span>الإعدادات</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./auth.js"></script>
+    <script type="module" src="./analytics.js"></script>
+  </body>
+</html>

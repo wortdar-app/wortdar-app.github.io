@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية · WortDar</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="app-shell"><div class="card" style="margin:14px">
+<h1>سياسة الخصوصية لتطبيق WortDar</h1>
+<p>آخر تحديث: 31 دجنبر 2026</p>
+<h2>ما يبقى على جهازك</h2>
+<p>كلماتك وجملك ونتائج الاختبار ومفتاح Gemini API تُحفظ على جهازك داخل التطبيق. ملف النسخ الاحتياطي لا يحتوي على المفتاح.</p>
+<h2>الحساب</h2>
+<p>يمكن تجربة التطبيق 5 مرات بلا حساب، وبعدها يلزم تسجيل الدخول عبر Google Firebase Authentication. تُعالج هذه الخدمة الإيميل، ومعلومات ملف Google (الاسم والصورة) عند الدخول بحساب Google، ومعلومات تقنية مثل عنوان IP. كلمة السر تعالجها Firebase ولا نطّلع عليها. يمكنك <a href="./delete-account.html">حذف حسابك</a> في أي وقت.</p>
+<h2>ما يُرسل خارج جهازك</h2>
+<p>عند طلب ترجمة أو جمل، تُرسل الكلمة ومعناها إلى خدمة Google Gemini باستعمال مفتاحك. في الباقة المجانية قد تستعمل Google هذه النصوص لتحسين خدماتها، وتخضع لسياسة خصوصية Google.</p>
+<p>عند الإبلاغ عن محتوى، يُفتح تطبيق الإيميل عندك برسالة فيها الكلمة والمحتوى واسم النموذج. لا يُرسل شيء إلا إذا أرسلت الرسالة بنفسك، ويظهر للمطور عنوان إيميلك.</p>
+<p>التطبيق مستضاف على GitHub Pages، وقد تسجل الخدمة معلومات تقنية مثل عنوان IP.</p>
+<h2>إحصائيات الزيارة</h2>
+<p>إذا وافقت فقط، نستعمل Google Analytics لمعرفة عدد الزوار وكيف يُستعمل التطبيق. يضع ملفات تعريف (cookies)، ويجمع معلومات مثل نوع الجهاز والمتصفح والبلد التقريبي والصفحات والتفاعلات. لا نرسل إليه كلماتك ولا مفتاحك ولا إيميلك.</p>
+<p><button type="button" id="resetConsent">تغيير اختياري</button></p>
+<script>
+document.getElementById("resetConsent").addEventListener("click", function () {
+  try { localStorage.removeItem("wortdar_analytics_consent"); } catch (e) {}
+  location.href = "./";
+});
+</script>
+<h2>الإعلانات</h2>
+<p>التطبيق لا يعرض إعلانات ولا يبيع بياناتك.</p>
+<h2>حذف البيانات</h2>
+<p>احذف الكلمات أو المفتاح من داخل التطبيق، أو امسح بيانات التطبيق من إعدادات الهاتف. لحذف بلاغ أرسلته، راسلنا.</p>
+<h2>التواصل</h2>
+<p dir="ltr">ahsny1@gmail.com</p>
+<p><a href="./">العودة إلى التطبيق</a></p>
+</div></main>
+</body>
+</html>
